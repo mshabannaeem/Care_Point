@@ -1,0 +1,47 @@
+{
+  "info": {
+    "_postman_id": "4125fb71-bd3c-4a2d-b1ef-6633f710cf21",
+    "name": "CarePoint HMS API",
+    "description": "Core hospital workflows. Set baseUrl and token after authenticating.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "doctorId", "value": "1" },
+    { "key": "patientId", "value": "1" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Register patient", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Jamie Sample\",\"email\":\"jamie@example.org\",\"password\":\"SamplePassword26!\"}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "Login", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().access_token);"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"admin@carepoint.org\",\"password\":\"CarePointDemo!26\"}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "Current user", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/auth/me" } },
+    { "name": "Dashboard summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/dashboard/summary" } },
+    { "name": "Admin users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/admin/users" } },
+    { "name": "Update user", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Updated User Name\"}" }, "url": "{{baseUrl}}/api/admin/users/1" } },
+    { "name": "Admin audit logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/admin/audit-logs" } },
+    { "name": "Admin chat logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/admin/chat-logs" } },
+    { "name": "List doctors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/doctors" } },
+    { "name": "Doctor availability", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/doctors/{{doctorId}}/availability?date=2026-12-22" } },
+    { "name": "List patients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/patients" } },
+    { "name": "Create patient", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Jamie Sample\",\"email\":\"jamie@example.org\",\"password\":\"SamplePassword26!\",\"dob\":\"1994-05-10\",\"gender\":\"Female\",\"blood_group\":\"O+\",\"allergies\":\"None known\",\"emergency_contact\":\"555-0199\"}" }, "url": "{{baseUrl}}/api/patients" } },
+    { "name": "List appointments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/appointments" } },
+    { "name": "Book appointment", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"patient_id\":{{patientId}},\"doctor_id\":{{doctorId}},\"date\":\"2026-12-22\",\"time_slot\":\"09:00 AM\",\"source\":\"web\"}" }, "url": "{{baseUrl}}/api/appointments" } },
+    { "name": "Update appointment", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"confirmed\"}" }, "url": "{{baseUrl}}/api/appointments/1" } },
+    { "name": "List medical records", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/records?patient_id={{patientId}}" } },
+    { "name": "Create medical record", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"patient_id\":{{patientId}},\"doctor_id\":{{doctorId}},\"diagnosis\":\"Follow-up visit\",\"prescription\":\"Refer to clinician plan\",\"vitals\":\"BP 120/80\",\"treatment_notes\":\"Follow up in 4 weeks\"}" }, "url": "{{baseUrl}}/api/records" } },
+    { "name": "Upload lab report", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "" }] }, "url": "{{baseUrl}}/api/records/1/upload" } },
+    { "name": "Download lab report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/records/1/upload" } },
+    { "name": "List invoices", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/invoices" } },
+    { "name": "Create invoice", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"patient_id\":{{patientId}},\"amount\":125.50,\"status\":\"pending\"}" }, "url": "{{baseUrl}}/api/invoices" } },
+    { "name": "Update invoice payment status", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"paid\"}" }, "url": "{{baseUrl}}/api/invoices/1" } },
+    { "name": "List medicines", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/medicines" } },
+    { "name": "Create medicine", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Sample medicine\",\"stock\":50,\"price\":4.99}" }, "url": "{{baseUrl}}/api/medicines" } },
+    { "name": "Update medicine inventory", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"stock\":75,\"price\":4.99}" }, "url": "{{baseUrl}}/api/medicines/1" } },
+    { "name": "Dispense medicine", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"patient_id\":{{patientId}},\"medicine_id\":1,\"quantity\":1}" }, "url": "{{baseUrl}}/api/dispensing" } },
+    { "name": "Dispensing history", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/dispensing" } },
+    { "name": "Chat assistant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"message\":\"I have chest pain and difficulty breathing\"}" }, "url": "{{baseUrl}}/api/chat" } },
+    { "name": "Email appointment webhook", "request": { "method": "POST", "header": [{ "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"patient_email\":\"patient@carepoint.org\",\"patient_name\":\"Olivia Bennett\",\"patient_id\":1,\"doctor_id\":1,\"date\":\"2026-12-22\",\"time_slot\":\"09:30 AM\",\"source\":\"email\"}" }, "url": "{{baseUrl}}/api/email/appointments" } },
+    { "name": "Email appointment reminders", "request": { "method": "POST", "header": [{ "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }], "url": "{{baseUrl}}/api/email/reminders" } }
+  ]
+}
